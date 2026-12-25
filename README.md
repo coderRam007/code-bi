@@ -1,5 +1,7 @@
 # Code BI
 
+**[Explore the live dashboard](https://coderram007.github.io/code-bi/)** · No sign-in required. Try the date and region filters, switch metrics or export matching sample orders. The public demo uses synthetic data only. Accounts and uploads require the full local application.
+
 A local sales analytics dashboard for exploring orders by region, channel and date. Compare revenue, profit, order count and average order value with the preceding period, then export the orders behind a result.
 
 ![Sales overview with 30 days of sample revenue, channel shares and order details](docs/images/overview.png)
@@ -64,4 +66,4 @@ The scripts require local npm dependencies, PowerShell 7 and a free port 4175. E
 
 [GitHub Actions](.github/workflows/verify.yml) checks Terraform and runs Docker integration tests on pull requests, pushes to main and manual dispatch. Main pushes package the tested image as a seven-day artifact. To use the extracted archive, run `docker load -i code-bi.tar.gz` and `docker compose up --no-build --wait` with a private .env.
 
-[Terraform](infra/main.tf) defines an optional private AWS image registry. Local development needs no AWS credentials. The workflow performs no cloud deployment. See [operations](docs/operations.md) for the local architecture and benchmark methodology.
+[GitHub Pages](.github/workflows/pages.yml) publishes only the static demo from main. Run `npm run build:demo` to generate dist-demo with 15 sample datasets. The demo shares calculations with Express and needs no database or API. [Terraform](infra/main.tf) defines an optional private AWS image registry. Local development needs no AWS credentials.

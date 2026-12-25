@@ -84,7 +84,16 @@ export default function App({ source }: { source: string }) {
     if (region !== 'All regions') params.set('region', region)
     setFailed(false)
     setData(undefined)
-    fetch('/api/dashboard?' + params, { signal: controller.signal })
+    const url =
+      import.meta.env.MODE === 'demo'
+        ? import.meta.env.BASE_URL +
+          'sample/' +
+          days +
+          '-' +
+          (params.get('region') || 'all') +
+          '.json'
+        : '/api/dashboard?' + params
+    fetch(url, { signal: controller.signal })
       .then((response) => {
         if (response.status === 401) window.dispatchEvent(new Event('expired'))
         if (!response.ok) throw new Error('Dashboard unavailable')

@@ -1,3 +1,4 @@
+import { day, dashboard } from './dashboard.mjs'
 import express from 'express'
 import { observe, serveMetrics } from './monitor.mjs'
 import { access } from './access.mjs'
@@ -38,21 +39,6 @@ app.get('/ready', async (req, res) => {
 })
 access(app, db)
 if (container) app.use(express.static('dist'))
-const day = 86400000
-const dateLabel = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  day: 'numeric',
-  timeZone: 'UTC',
-}).format
-function metrics(rows) {
-  const sales = rows.reduce((a, r) => a + r.sales, 0)
-  return [
-    sales,
-    rows.reduce((a, r) => a + r.profit, 0),
-    rows.length,
-    sales / (rows.length || 1),
-  ]
-}
 app.get('/api/health', async (req, res) => {
   res.json({ orders: await db.order.count() })
 })
@@ -82,26 +68,7 @@ app.get('/api/dashboard', async (req, res) => {
     },
     orderBy: [{ placedAt: 'desc' }, { id: 'desc' }],
   })
-  const current = records.filter((r) => r.placedAt >= start)
-  const previous = metrics(records.filter((r) => r.placedAt < start))
-  const grouped = Map.groupBy(current, (r) => r.placedAt.getTime())
-  const series = Array.from({ length: days }, (_, i) => {
-    const time = start + i * day
-    return { date: dateLabel(time), values: metrics(grouped.get(time) ?? []) }
-  })
-  const rows = current.map(({ placedAt, ...r }) => ({
-    ...r,
-    date: placedAt.toISOString().slice(0, 10),
-  }))
-  res.json({
-    rows,
-    series,
-    previous,
-    values: metrics(rows),
-    range: [new Date(start), latest.placedAt]
-      .map((d) => d.toISOString().slice(0, 10))
-      .join(' – '),
-  })
+  res.json(dashboard(records, start, days, latest.placedAt))
 })
 app.use((err, req, res, next) => {
   if (err.status === 413)

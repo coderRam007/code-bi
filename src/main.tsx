@@ -1,10 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import App from './Workspace'
+import Workspace from './Workspace'
+import App from './App'
 import './style.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    {import.meta.env.MODE === 'demo' ? <App source="sample" /> : <Workspace />}
   </StrictMode>,
 )

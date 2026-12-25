@@ -16,7 +16,7 @@ ENV NODE_ENV=production CODE_BI_CONTAINER=1
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY prisma ./prisma
-COPY server/access.mjs server/index.mjs server/monitor.mjs server/seed.mjs ./server/
+COPY server/access.mjs server/dashboard.mjs server/index.mjs server/monitor.mjs server/seed.mjs ./server/
 COPY package.json ./
 USER node
 EXPOSE 4174

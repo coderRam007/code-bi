@@ -9,6 +9,7 @@
   },
   "type": "module",
   "scripts": {
+    "build:demo": "tsc --noEmit && vite build --mode demo --base /code-bi/ --outDir dist-demo && node scripts/demo.mjs",
     "dev": "concurrently -k \"npm run api\" \"vite --host 127.0.0.1\"",
     "api": "node server/index.mjs",
     "postinstall": "prisma generate",
