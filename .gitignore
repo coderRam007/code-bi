@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.npm-cache/
+.env*
+!.env.example
+*.log
+.local/
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfplan
+code-bi.tar.gz
+releases/

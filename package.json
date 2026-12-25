@@ -1,0 +1,42 @@
+{
+  "name": "code-bi",
+  "private": true,
+  "overrides": {
+    "@prisma/config": {
+      "deepmerge-ts": "8.0.3",
+      "effect": "3.22.6"
+    }
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k \"npm run api\" \"vite --host 127.0.0.1\"",
+    "api": "node server/index.mjs",
+    "postinstall": "prisma generate",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "concurrently": "^10.1.0",
+    "csv-parse": "^7.0.3",
+    "embedded-postgres": "18.7.0-beta.19",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "lucide-react": "^1.96.0",
+    "prisma": "^6.19.3",
+    "prom-client": "^15.1.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "read-excel-file": "^9.3.32",
+    "recharts": "^3.11.3"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "fflate": "^0.8.4",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.0"
+  }
+}

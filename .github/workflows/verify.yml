@@ -1,0 +1,61 @@
+name: Verify and package Code BI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  infrastructure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.12.2
+      - run: terraform fmt -check
+      - run: terraform init -backend=false -input=false -lockfile=readonly
+      - run: terraform validate
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BI_PORT: 4175
+      COMPOSE_PROJECT_NAME: codebi-ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Generate disposable test credentials
+        run: |
+          for key in POSTGRES_PASSWORD BI_TEST_PASSWORD; do
+            value=$(openssl rand -hex 32)
+            echo "::add-mask::$value"
+            echo "$key=$value" >> "$GITHUB_ENV"
+          done
+      - run: npm ci --ignore-scripts
+      - run: docker compose config --quiet
+      - run: docker compose up --build --wait --wait-timeout 150
+      - run: curl -fsS http://127.0.0.1:4175/ | grep -q 'Code BI'
+      - run: node server/check.mjs
+      - name: Package tested image on main
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: docker save code-bi:local | gzip > code-bi.tar.gz
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        with:
+          name: code-bi-${{ github.sha }}
+          path: code-bi.tar.gz
+          retention-days: 7
+      - name: Remove disposable test stack
+        if: always()
+        run: docker compose down --volumes

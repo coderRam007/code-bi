@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Order {
+  id String @id
+  placedAt DateTime @db.Date
+  customer String
+  region String
+  channel String
+  sales Int
+  profit Int
+  batchId String?
+  batch Batch? @relation(fields:[batchId],references:[id])
+
+  @@index([placedAt])
+}
+
+model Account {
+  id String @id @default(cuid())
+  email String @unique
+  hash String
+  admin Boolean @default(false)
+  sessions Session[]
+  batches Batch[]
+}
+
+model Session {
+  digest String @id
+  expires DateTime
+  accountId String
+  account Account @relation(fields:[accountId],references:[id])
+}
+
+model Batch {
+  id String @id @default(cuid())
+  filename String
+  created DateTime @default(now())
+  count Int
+  error String?
+  accountId String
+  account Account @relation(fields:[accountId],references:[id])
+  orders Order[]
+}

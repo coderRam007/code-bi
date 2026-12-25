@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:18-bookworm
+    environment:
+      POSTGRES_DB: codebi
+      POSTGRES_USER: codebi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "codebi", "-d", "codebi"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  app:
+    build: .
+    image: code-bi:local
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://codebi:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/codebi
+    ports:
+      - "127.0.0.1:${BI_PORT:-31874}:4174"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4174/ready').then(r=>process.exit(r.ok?0:1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+volumes:
+  postgres:
